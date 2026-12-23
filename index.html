@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Company Search | FileSure</title>
+  <meta name="description" content="Search registered companies by current name, former name, or CIN — with spelling tolerance, state & status filters, and side-by-side disambiguation." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="page-shell">
+    <header class="site-header">
+      <div class="container header-inner">
+        <a href="./" class="brand" id="brandHome" aria-label="FileSure Company Search Home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <path d="m9 15 2 2 4-4"/>
+            </svg>
+          </span>
+          <span class="brand-wordmark">FileSure</span>
+          <span class="brand-tag">Registry</span>
+        </a>
+        <div class="header-meta">
+          <span class="dataset-pill">
+            <span class="dataset-dot" aria-hidden="true"></span>
+            <span>600 Entities</span>
+          </span>
+        </div>
+      </div>
+    </header>
+
+    <section class="search-hero" aria-label="Search Companies">
+      <div class="container">
+        <div class="hero-copy">
+          <h1>Search registered companies</h1>
+          <p class="hero-subtitle">
+            Find entities by <strong>current name</strong>, <strong>former name</strong>, or <strong>21-character CIN</strong>
+          </p>
+        </div>
+
+        <form class="search-box-wrap" role="search" id="searchForm" novalidate>
+          <div class="search-input-shell" id="searchShell">
+            <span class="search-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"/>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+              </svg>
+            </span>
+            <input
+              type="search"
+              id="searchInput"
+              class="search-input"
+              placeholder="Try &quot;Manthan Logistics&quot;, &quot;Everline Foods&quot;, &quot;kaveriya tradng&quot;, or CIN…"
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="off"
+              spellcheck="false"
+              aria-label="Search by company name, previous name, or CIN"
+            />
+            <div class="search-actions">
+              <button
+                type="button"
+                id="clearSearchBtn"
+                class="clear-btn"
+                aria-label="Clear search"
+                hidden
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="18" y1="6" x2="6" y2="18"/>
+                  <line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+              </button>
+              <kbd class="kbd-hint" id="kbdHint" title="Press / to focus search">/</kbd>
+            </div>
+          </div>
+
+          <div class="long-query-banner" id="longQueryBanner" hidden role="status">
+            <div class="long-query-text">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="12" y1="16" x2="12" y2="12"/>
+                <line x1="12" y1="8" x2="12.01" y2="8"/>
+              </svg>
+              <span id="longQueryMsg">Long query detected.</span>
+            </div>
+            <button type="button" class="text-link-btn" id="trimQueryBtn">Trim to 60 chars</button>
+          </div>
+        </form>
+
+        <div class="filters-panel" aria-label="Registry filters">
+          <div class="status-pills" id="statusPills" role="group" aria-label="Filter by company status">
+            <!-- Populated dynamically -->
+          </div>
+
+          <div class="select-controls">
+            <div class="select-group">
+              <label for="stateSelect" class="sr-only">Filter by State</label>
+              <select id="stateSelect" class="control-select" aria-label="Filter by State">
+                <option value="All">All States</option>
+              </select>
+            </div>
+            <div class="select-group">
+              <label for="sortSelect" class="sr-only">Sort results</label>
+              <select id="sortSelect" class="control-select" aria-label="Sort results">
+                <option value="relevance">Sort: Best match</option>
+                <option value="name_asc">Sort: Name (A–Z)</option>
+                <option value="newest">Sort: Newest</option>
+                <option value="oldest">Sort: Oldest</option>
+                <option value="capital_desc">Sort: Top capital</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="active-filters" id="activeFilters" hidden>
+          <!-- Active filter chips -->
+        </div>
+      </div>
+    </section>
+
+    <main class="results-main">
+      <div class="container">
+        <div class="results-toolbar" id="resultsToolbar">
+          <div class="results-count-wrap">
+            <p class="results-summary" id="resultsSummary" aria-live="polite"></p>
+            <p class="disambiguate-hint" id="disambiguateHint" hidden>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="12" y1="16" x2="12" y2="12"/>
+                <line x1="12" y1="8" x2="12.01" y2="8"/>
+              </svg>
+              <span>Multiple entities share a similar name — compare <strong>CIN</strong>, <strong>State</strong>, <strong>Incorporated date</strong>, <strong>Former name</strong>, and <strong>Capital</strong>.</span>
+            </p>
+          </div>
+        </div>
+
+        <ul class="results-list" id="resultsList" aria-label="Company search results">
+          <!-- Result cards -->
+        </ul>
+
+        <div class="empty-state" id="emptyState" hidden>
+          <!-- Dynamic no-matches UI -->
+        </div>
+
+        <nav class="pagination-bar" id="paginationBar" aria-label="Results pagination" hidden>
+          <!-- Pagination controls -->
+        </nav>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <span>FileSure Company Search · Built for CAs, lawyers &amp; business owners</span>
+        <span class="footer-note">Dataset: 600 fictional corporate entities for search &amp; disambiguation</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Company Detail Modal / Drawer -->
+  <div class="modal-backdrop" id="detailBackdrop" hidden>
+    <div
+      class="detail-modal"
+      id="detailModal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modalCompanyName"
+      tabindex="-1"
+    >
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <div class="modal-eyebrow">Company Registry Snapshot</div>
+          <h2 id="modalCompanyName" class="modal-title"></h2>
+        </div>
+        <button type="button" class="modal-close" id="modalCloseBtn" aria-label="Close company details">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body" id="modalBody">
+        <!-- Populated dynamically -->
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" id="modalCopySummaryBtn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+          </svg>
+          <span>Copy Summary for Memo</span>
+        </button>
+        <button type="button" class="btn-primary" id="modalDoneBtn">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>
